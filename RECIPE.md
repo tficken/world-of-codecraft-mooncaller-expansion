@@ -33,6 +33,12 @@ Everything the original shows, plus:
 - **Real moon phases.** The mooncallers' sigil follows the actual lunar phase:
   its glow waxes and wanes, it shows a full disc near the full moon, and its
   tooltip names the phase (English and French).
+- **The Fields of Load.** The barn's plowed rows grow wheat with the machine's
+  load: one row each for CPU, memory and disk C:, taller and drier the fuller
+  they are (green, then gold, then parched brown past 90%). A scarecrow stands
+  in the field — upright on a calm machine, slumped when the processor toils
+  past 50%, hopping for help past 90%. Hovering the field shows the exact
+  numbers. Sampled locally every 30 seconds; no network.
 - **Quests named by the current task.** An unnamed quest line in the left
   column shows what its hero is working on right now: the bridge's hook saves
   the latest prompt (or, for a resumed session, Kimi's session title) and the
@@ -88,6 +94,10 @@ Everything the original shows, plus:
     the plan-limits lines.
   - `ui.js` — `portrait()` / `portraitCard()` fall back to the priest's art
     for mooncallers.
+  - `moisson.js` — new: the Fields of Load. `sampleLoad()` reads CPU, memory
+    and disk C: via one local PowerShell call; `fields()` draws the wheat rows
+    (`art/ble.svg`), the scarecrow (`art/epouvantail[-las].svg`) and the
+    tooltip hit area.
   - `place.js` — `WORK.lunaire = "lune"` and a `RECRUIT.lune` entry (the
     temple's double-click recruits Gemini again); `spriteKey()` falls back to the
     priest sprite folder; the phase-aware moon sigil and night halo; familiars

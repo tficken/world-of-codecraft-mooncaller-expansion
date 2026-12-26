@@ -13,7 +13,7 @@
 
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, spaces, terminals, run, setAgentOrder, props, focused, layout, shared, setShared, openOverlay } from "herdr";
+import { agents, spaces, terminals, run, setAgentOrder, props, focused, layout, shared, setShared, openOverlay, checking } from "herdr";
 import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop, moonPhase } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
@@ -24,6 +24,7 @@ import { Ambiance, behind } from "./ambiance.js";
 import { DEMO_LOG } from "./demo.js";
 import { commandPanel, MINI_INSET } from "./commande.js";
 import { EXT } from "./terre-data.js";
+import { fields, sampleLoad, DEMO_LOAD } from "./moisson.js";
 
 const ART = "mods/world-of-codecraft/art";
 const MONDE = `${ART}/monde`;
@@ -99,8 +100,16 @@ export default class Place {
     this.act = new Activites(); // what each hero does while working (Claude Code hook)
     this.amb = new Ambiance(); // village life: walkers, animals, treasury, fair (only when animated)
     this.live = true; // the « Animations » toggle (shared wocc.anim): off = still images, no walk, no scenes
+    this.load = null; // the Fields of Load (moisson.js): CPU, memory, disk C:
     try { this.log = JSON.parse(localStorage.getItem(LOG_KEY) ?? "[]"); } catch { this.log = []; }
     cx.timer.every(60_000, (cx) => { this.now = new Date(); cx.notify(); });
+    const sample = (cx) => cx.spawn(async (cx) => {
+      if (checking()) return;
+      const v = await sampleLoad();
+      if (v) { this.load = v; cx.notify(); }
+    });
+    sample(cx);
+    cx.timer.every(30_000, sample);
   }
 
   // ---------------------------------------------------------------- chronicle
@@ -579,6 +588,7 @@ export default class Place {
       .when(imm, (el) => el.children(band("nord", -EXT.nord)).children(band("sud", WORLD.h)))
       .children(TILES.map((tl) => image(`${MONDE}/jour-${tl.k}.png`).absolute().left(tl.x).top(0).w(tl.w).h(WORLD.h)))
       .when(nightK > 0, (el) => el.children(TILES.map((tl) => image(`${MONDE}/nuit-${tl.k}.png`).absolute().left(tl.x).top(0).w(tl.w).h(WORLD.h).opacity(nightK))))
+      .children(fields(props()?.demo ? DEMO_LOAD : this.load, nightK > 0.5))
       .children(this.glows(nightK))
       .children(this.hitboxes())
       .children(things.map((th) => th.el))
