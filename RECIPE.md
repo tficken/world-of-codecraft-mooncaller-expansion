@@ -17,8 +17,11 @@ Everything the original shows, plus:
 - **Mooncallers.** Kimi Code agents are a new class, the mooncaller
   (FR *lunaire*), living at the **Temple of the Moon** (the former Temple of
   Dawn — it also still houses Gemini's priests). A small glowing moon sigil
-  floats beside a mooncaller's head, gently bobbing. In fight scenes mooncallers
-  duel **spectres**, the temple's creature.
+  floats beside a mooncaller's head — dim by day, bright at night — and where
+  other heroes swap to darkened night sprites, mooncallers stay bright and gain
+  a soft pulsing halo: they are lit by moonlight. Double-clicking the temple
+  recruits a Kimi hero, like the tower, forge and barracks recruit theirs. In
+  fight scenes mooncallers duel **spectres**, the temple's creature.
 - **Familiars.** Up to three little moon-wisp minions hover beside any hero
   that has live sub-agents (Herdr terminals started via `hc run`), softly
   pulsing. Kimi's own hook-driven subagent count still shows as wisps during
