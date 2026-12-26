@@ -49,9 +49,12 @@ Everything the original shows, plus:
   hero (`space.new {name, folder, argv: ["kimi"]}`).
 - **The Mana plaque.** The top bar gains a moon plaque after Gold and Wood:
   today's token use across every Kimi Code session. The tooltip breaks down
-  in/out tokens and shows a 7-day sparkline with the week's total, from a
-  fortnight of daily totals the bridge keeps. Optional — it only appears once
-  the bridge has written data.
+  in/out tokens, shows a 7-day sparkline with the week's total, and adds the
+  **plan limits** — the rolling 5-hour window and the monthly total, percent
+  used with reset times — scraped from a throwaway CLI session's local `/usage`
+  panel every 45 minutes (Kimi removed the weekly quota; the plaque turns red
+  at 80% of the 5-hour window). Optional — it only appears once the bridge has
+  written data.
 
 ## How it behaves
 
@@ -81,7 +84,8 @@ Everything the original shows, plus:
   changes:
   - `kit.js` — `lunaire` class in `CLASSES`, `classOf()` maps `kimi*` to it,
     the hero portrait sprite falls back to the priest's; `readMana()`,
-    `dayKey()` and `tok()` helpers for the Mana plaque.
+    `dayKey()` and `tok()` helpers for the Mana plaque, `readKimiPlan()` for
+    the plan-limits lines.
   - `ui.js` — `portrait()` / `portraitCard()` fall back to the priest's art
     for mooncallers.
   - `place.js` — `WORK.lunaire = "lune"` and a `RECRUIT.lune` entry (the
@@ -92,7 +96,8 @@ Everything the original shows, plus:
   - `panneau.js` — new role: the notice board overlay (live districts +
     recently closed quick links).
   - `tableau.js` — the `+ Kimi` button row at the bottom of each district card.
-  - `fronton.js` — the Mana plaque (moon icon, daily total, sparkline tooltip).
+  - `fronton.js` — the Mana plaque (moon icon, daily total, sparkline +
+    plan-limits tooltip) and the 45-minute plan-usage poll.
   - `activite.js` — `HOME.lunaire = "lune"` and `DISTRICT.lune` (spectre
     fights), a `subs()` accessor for the bridge's subagent counter.
   - `lieux.js` — the Moonspire's building box, hero spots, scout spots and
@@ -110,11 +115,13 @@ Everything the original shows, plus:
   `wocc-kimi.py` hook (activity scenes, `mana.json` accumulation from `Stop`
   events, and the current task from `UserPromptSubmit`), a `wocc-relay.py`
   OSC 7501 relay (which also sets the terminal title to the current task, so
-  quest lines name it), and a `kimi-wocc.ps1` launcher.
+  quest lines name it), a `wocc-quota.py` plan-usage poller (`quota.json`
+  from a throwaway session's `/usage` panel; `fronton.js` runs it every
+  45 minutes), and a `kimi-wocc.ps1` launcher.
   See its README for the `config.toml` and `programs.json` setup. Without it,
   Kimi sessions are plain terminals and the Mana plaque stays hidden.
-- **Files read:** `~/.local/state/world-of-codecraft/*.json` (activity, mana
-  and mana history, written by the bridge), `~/.local/state/claude-duo/quota-{A,B}.json`
+- **Files read:** `~/.local/state/world-of-codecraft/*.json` (activity, mana,
+  mana history and plan quota, written by the bridge), `~/.local/state/claude-duo/quota-{A,B}.json`
   (cduo, as in the original), and `~/.config/herdr-app/view.json` (recent
   spaces). No network calls.
 
@@ -131,8 +138,10 @@ Everything the original shows, plus:
   function). The hook itself is portable Python; on macOS/Linux, wire the
   relay into your own shell launcher instead.
 - **Mana is final-step turn usage** accumulated from `Stop` hook events and
-  resets at midnight; it is not your account quota. Kimi exposes quota only in
-  the Console web UI and the interactive `/usage` command.
+  resets at midnight; it is not your account quota. The plan limits in its
+  tooltip are the real account numbers, but scraped: every 45 minutes a
+  throwaway Kimi session opens, runs the local `/usage` panel and closes.
+  Kimi exposes quota only in the Console web UI and that panel.
 - **Familiars count Herdr sub-agents** (`hc run` children). Kimi's internal
   subagents are not Herdr terminals; for them the bridge's `subs` counter
   drives the original scene wisps.

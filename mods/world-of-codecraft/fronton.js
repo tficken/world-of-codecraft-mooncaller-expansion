@@ -9,8 +9,8 @@
 
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { spaces, agents, run, props, layout, nextCommand, window as appWindow } from "herdr";
-import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, isNight, readQuotas, readMana, readManaHistory, dayKey, tok, spark, left } from "./kit.js";
+import { spaces, agents, run, props, layout, nextCommand, window as appWindow, exec, checking, home } from "herdr";
+import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, isNight, readQuotas, readMana, readManaHistory, readKimiPlan, dayKey, tok, spark, left } from "./kit.js";
 import { P, DECO, TEXTE, bar, pic, txt, button, mark, banner } from "./ui.js";
 import { DEMO_SPACES } from "./demo.js";
 import { t, detectLang } from "./i18n.js";
@@ -37,12 +37,23 @@ export default class Fronton {
     this.now = new Date();
     this.q = [];
     this.mana = null;
+    this.plan = null;
     const tick = (cx) => {
       this.now = new Date();
-      cx.spawn(async (cx) => { this.q = await readQuotas(); this.mana = await readMana(); this.manaHist = await readManaHistory(); cx.notify(); });
+      cx.spawn(async (cx) => { this.q = await readQuotas(); this.mana = await readMana(); this.manaHist = await readManaHistory(); this.plan = await readKimiPlan(); cx.notify(); });
     };
     tick(cx);
     cx.timer.every(60_000, tick);
+    // refresh the plan usage scrape every 45 min (wocc-quota.py runs a throwaway
+    // CLI session's local /usage panel; never during `herdr-app check`)
+    cx.timer.every(45 * 60_000, (cx) => {
+      cx.spawn(async (cx) => {
+        if (checking()) return;
+        await exec("python", [`${home()}/.kimi-code/hooks/wocc-quota.py`], { timeout: 240_000 }).catch(() => {});
+        this.plan = await readKimiPlan();
+        cx.notify();
+      });
+    });
     // ctrl-shift-i (KEYS.json): "world-of-codecraft.mode"
     cx.spawn(async (cx) => { for (;;) { if ((await nextCommand()) === "mode") { setMode(!immersive()); cx.notify(); } } });
   }
@@ -94,8 +105,13 @@ export default class Fronton {
     if (this.mana) {
       const hist = Object.entries(this.manaHist ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-7);
       const week = hist.reduce((n, [, v]) => n + (v.total ?? 0), 0);
-      const tip = t("manaTip", mt.total, mt.input, mt.output) + (hist.length ? `\n${t("manaWeek", spark(hist.map(([, v]) => v.total ?? 0)), tok(week))}` : "");
-      mana = this.plaque("res-mana", pic("ic-lune", 20, 20), tok(mt.total), t("manaToday"), tip);
+      let tip = t("manaTip", mt.total, mt.input, mt.output) + (hist.length ? `\n${t("manaWeek", spark(hist.map(([, v]) => v.total ?? 0)), tok(week))}` : "");
+      if (this.plan) {
+        if (this.plan.h5) tip += `\n${t("planH5", this.plan.h5.used_pct, this.plan.h5.reset_in ?? "?")}`;
+        if (this.plan.monthly) tip += `\n${t("planMonth", this.plan.monthly.used_pct, this.plan.monthly.reset_in ?? "?")}`;
+        if (this.plan.split) tip += `\n${t("planSplit", this.plan.split.kimi_pct, this.plan.split.code_pct)}`;
+      }
+      mana = this.plaque("res-mana", pic("ic-lune", 20, 20), tok(mt.total), t("manaToday"), tip, (this.plan?.h5?.used_pct ?? 0) >= 80);
     }
 
     const waiting = blocked.length ? blocked : done;

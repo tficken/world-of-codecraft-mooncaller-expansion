@@ -12,13 +12,19 @@ works exactly like the original World of Codecraft.
   and accumulates per-day token usage into `mana.json` (the Mana plaque).
   Does nothing outside Herdr terminals (no `HC_TERMINAL_ID`).
 - `wocc-relay.py` — turns the state file into OSC 7501 agent status reports for
-  Herdr. It must be a console-attached child of the terminal's shell; use
-  `kimi-wocc.ps1` to launch Kimi through it.
+  Herdr, and sets the terminal title to the session's current task (the WoC
+  quest lines show it for unnamed tabs). It must be a console-attached child of
+  the terminal's shell; use `kimi-wocc.ps1` to launch Kimi through it.
+- `wocc-quota.py` — plan usage poll: spawns a throwaway Kimi Code terminal
+  with `hc`, runs the local `/usage` panel in it (no model call), parses the
+  rolling 5-hour window and monthly total (percent used + reset time) into
+  `quota.json`. The layout's Mana plaque shows them and calls this every
+  45 minutes itself. Needs `hc` (herdr-core) on PATH.
 - `kimi-wocc.ps1` — PowerShell wrapper: starts the relay, then `kimi`.
 
 ## Install
 
-1. Copy the three files to `~/.kimi-code/hooks/`.
+1. Copy the four files to `~/.kimi-code/hooks/`.
 2. Register the hook in `~/.kimi-code/config.toml` (one `[[hooks]]` block per
    event, all with the same command):
 

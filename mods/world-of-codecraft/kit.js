@@ -168,6 +168,17 @@ export async function readManaHistory() {
     return null;
   }
 }
+
+// Kimi plan usage (rolling 5-hour window and monthly total), scraped by wocc-quota.py
+// from a throwaway CLI session's local /usage panel into quota.json. Optional.
+export async function readKimiPlan() {
+  try {
+    const q = JSON.parse((await readTextFile(`${home()}/.local/state/world-of-codecraft/quota.json`)) ?? "null");
+    return q && (q.h5 || q.monthly) ? q : null;
+  } catch {
+    return null;
+  }
+}
 const BARS = "▁▂▃▄▅▆▇█";
 /** A tiny sparkline of daily totals, e.g. "▂▅█▆▃". */
 export function spark(values) {
