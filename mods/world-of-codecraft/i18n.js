@@ -115,7 +115,7 @@ const S = {
     campfire: "Campfire",
     gate: "Gate",
     crier: "Town Crier",
-    recruit: { tour: "a mage (Claude)", atelier: "an artificer (Codex)", caserne: "a warrior (terminal)" },
+    recruit: { tour: "a mage (Claude)", atelier: "an artificer (Codex)", caserne: "a warrior (terminal)", temple: "a mooncaller (Kimi)" },
     recruitTip: (name, what) => `${name}\nDouble-click: recruit ${what}`,
     mapTip: "Village map (click: move the view there)",
     // chronicle
@@ -205,7 +205,7 @@ const S = {
     campfire: "Feu de camp",
     gate: "Porte",
     crier: "Crieur",
-    recruit: { tour: "un mage (Claude)", atelier: "un artificier (Codex)", caserne: "un soldat (terminal)" },
+    recruit: { tour: "un mage (Claude)", atelier: "un artificier (Codex)", caserne: "un soldat (terminal)", temple: "un lunaire (Kimi)" },
     recruitTip: (name, what) => `${name}\nDouble-clic : recruter ${what}`,
     mapTip: "Carte du village — clic : y déplacer la vue",
     arrives: (title, prog) => `${title} (${prog}) arrive au village`,

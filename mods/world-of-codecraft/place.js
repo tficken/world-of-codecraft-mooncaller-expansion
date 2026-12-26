@@ -39,6 +39,7 @@ const RECRUIT = {
   tour: { argv: ["claude"], get what() { return tr("recruit").tour; } },
   atelier: { argv: ["codex"], get what() { return tr("recruit").atelier; } },
   caserne: { argv: null, get what() { return tr("recruit").caserne; } },
+  temple: { argv: ["kimi"], get what() { return tr("recruit").temple; } },
 };
 const RACE_EN = { elfe: "elf", orque: "orc", humain: "human", "mort-vivant": "undead", nain: "dwarf" };
 const CLS_EN = { mage: "mage", artificier: "artificer", guerrier: "warrior", pretre: "priest", rodeur: "ranger", voleur: "rogue" };
@@ -215,7 +216,8 @@ export default class Place {
     const st = a.status;
     const an = this.anim(u);
     const { w, h: hh, ax, ay } = an.info;
-    const suffix = night ? "-n" : "";
+    const moon = h.cls === "lunaire";
+    const suffix = night && !moon ? "-n" : ""; // mooncallers stay bright at night
     // the feet point moves (natively, linear, over the rest of the leg); everything hangs from it
     let el = div().id(`unite-${a.address}`).absolute().left(Math.round(u.leg ? u.leg.b[0] : u.x)).top(Math.round(u.leg ? u.leg.b[1] : u.y)).w(0).h(0);
     // always declared (16 ms when standing): GPUI animates only changes made after the transition exists,
@@ -243,6 +245,12 @@ export default class Place {
         .child(image(`${ART}/heros/${u.key}/stand${suffix}.png`).absolute().left(0).top(0).w(w).h(hh)
           .when(this.live, (e) => e.loop("top", u.leg ? { from: 0, to: -2, period: 380 } : { from: 0, to: -1, period: 2600 + (hash(a.address) % 900) })));
     }
+    // moonlit: a mooncaller glows softly at night instead of darkening
+    if (moon && night) {
+      el = el.child(div().absolute().left(-34).top(-66).size(68).rounded_full().bg("#9db8ff1a")
+        .when(this.live, (e) => e.loop("opacity", { from: 0.45, to: 1, period: 3200 })));
+      el = el.child(div().absolute().left(-20).top(-50).size(40).rounded_full().bg("#cfe0ff26"));
+    }
     el = el.child(body);
 
     // hit box, tooltip, click
@@ -252,11 +260,11 @@ export default class Place {
       .on_click(() => (a.guard ? run("pane.focus", { pane: a.pane }) : run("agent.focus", { terminal: a.address }))));
 
     const head = -ay;
-    // moon creatures: a small moon sigil floats beside a lunaire hero's head
+    // moon creatures: a small moon sigil floats beside a lunaire hero's head, dim by day, bright at night
     if (h.cls === "lunaire" && !u.leg) {
-      el = el.child(div().absolute().left(10).top(head - 32).size(18).rounded_full().bg("#cfe0ff26")
-        .when(this.live, (e) => e.loop("opacity", { from: 0.35, to: 0.85, period: 2600 })));
-      el = el.child(svg(`${ART}/blason-lune.svg`).absolute().left(13).top(head - 29).w(12).h(12).text_color("#e6eeff")
+      el = el.child(div().absolute().left(10).top(head - 32).size(18).rounded_full().bg(night ? "#cfe0ff26" : "#cfe0ff14")
+        .when(this.live, (e) => e.loop("opacity", night ? { from: 0.35, to: 0.85, period: 2600 } : { from: 0.1, to: 0.3, period: 2600 })));
+      el = el.child(svg(`${ART}/blason-lune.svg`).absolute().left(13).top(head - 29).w(12).h(12).text_color("#e6eeff").opacity(night ? 1 : 0.45)
         .when(this.live, (e) => e.loop("top", { from: head - 26, to: head - 33, period: 3400 })));
     }
     // familiars: one little moon-wisp per running sub-agent (herdr children), up to 3
