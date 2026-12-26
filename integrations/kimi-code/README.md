@@ -43,12 +43,16 @@ works exactly like the original World of Codecraft.
          "name": "Kimi Code",
          "tile": "#1f4fd8",
          "color": "#ffffff",
-         "match": ["kimi"],
+         "match": ["kimi", "kimi-code"],
          "run": ["pwsh", "-NoExit", "-File", "C:\\Users\\<you>\\.kimi-code\\hooks\\kimi-wocc.ps1"]
        }
      }
    }
    ```
+
+   `match` needs both spellings: newer kimi builds also self-report as
+   `kimi-code`, and without it the hero flickers to the rogue fallback class
+   each time the two reports trade places.
 4. For `kimi` typed by hand (and `tab.new --argv '["kimi"]'`) in PowerShell
    terminals, add a `kimi` function to your PowerShell profile that calls
    `kimi-wocc.ps1` (see your profile's existing function for the pattern).
