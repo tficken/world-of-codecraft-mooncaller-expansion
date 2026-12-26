@@ -151,6 +151,19 @@ elif name == "Stop":
         with open(mtmp, "w") as f:
             json.dump(m, f)
         os.replace(mtmp, mp)
+        # history: one entry per day, kept for a fortnight, for the Mana tooltip
+        hp = os.path.join(DIR, "mana-history.json")
+        try:
+            with open(hp) as f:
+                hist = json.load(f)
+        except Exception:
+            hist = {}
+        hist[day] = {"input": m["input"], "output": m["output"], "total": m["total"]}
+        hist = dict(sorted(hist.items())[-14:])
+        htmp = hp + ".tmp"
+        with open(htmp, "w") as f:
+            json.dump(hist, f)
+        os.replace(htmp, hp)
 elif name == "StopFailure":
     s["state"] = "error"
 elif name == "Interrupt":

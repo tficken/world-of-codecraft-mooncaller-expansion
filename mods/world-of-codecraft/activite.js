@@ -72,6 +72,11 @@ export class Activites {
     return this.files.get(addr) ?? null;
   }
 
+  /** Running sub-agents the bridge reports for this hero (its internal Task-tool subagents). */
+  subs(addr) {
+    return Math.min(4, this.files.get(addr)?.subs ?? 0);
+  }
+
   /** Polls the activity files while some agent works; notifies only when something visible changes. */
   watch(cx, list, hidden, off = false) {
     this.list = list;

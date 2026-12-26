@@ -10,7 +10,7 @@
 import { div } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { spaces, agents, run, props, layout, nextCommand, window as appWindow } from "herdr";
-import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, isNight, readQuotas, readMana, dayKey, tok, left } from "./kit.js";
+import { VILLAGE, district, clip, heroOf, heroTitle, hourName, hhmm, isNight, readQuotas, readMana, readManaHistory, dayKey, tok, spark, left } from "./kit.js";
 import { P, DECO, TEXTE, bar, pic, txt, button, mark, banner } from "./ui.js";
 import { DEMO_SPACES } from "./demo.js";
 import { t, detectLang } from "./i18n.js";
@@ -39,7 +39,7 @@ export default class Fronton {
     this.mana = null;
     const tick = (cx) => {
       this.now = new Date();
-      cx.spawn(async (cx) => { this.q = await readQuotas(); this.mana = await readMana(); cx.notify(); });
+      cx.spawn(async (cx) => { this.q = await readQuotas(); this.mana = await readMana(); this.manaHist = await readManaHistory(); cx.notify(); });
     };
     tick(cx);
     cx.timer.every(60_000, tick);
@@ -90,7 +90,13 @@ export default class Fronton {
     const gold = this.quota("A", t("gold"), pic("ic-or", 32, 24));
     const wood = this.quota("B", t("wood"), pic("ic-bois", 36, 28));
     const mt = this.mana && this.mana.day === dayKey(this.now) ? this.mana : { total: 0, input: 0, output: 0 };
-    const mana = this.mana && this.plaque("res-mana", pic("ic-lune", 20, 20), tok(mt.total), t("manaToday"), t("manaTip", mt.total, mt.input, mt.output));
+    let mana = null;
+    if (this.mana) {
+      const hist = Object.entries(this.manaHist ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)).slice(-7);
+      const week = hist.reduce((n, [, v]) => n + (v.total ?? 0), 0);
+      const tip = t("manaTip", mt.total, mt.input, mt.output) + (hist.length ? `\n${t("manaWeek", spark(hist.map(([, v]) => v.total ?? 0)), tok(week))}` : "");
+      mana = this.plaque("res-mana", pic("ic-lune", 20, 20), tok(mt.total), t("manaToday"), tip);
+    }
 
     const waiting = blocked.length ? blocked : done;
     let alert = null;

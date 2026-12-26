@@ -14,7 +14,7 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, terminals, run, setAgentOrder, props, focused, layout, shared, setShared, openOverlay } from "herdr";
-import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop } from "./kit.js";
+import { UI, C, hash, clip, heroOf, heroTitle, guards, QUEST, sky, stop, moonPhase } from "./kit.js";
 import { WORLD, TILES, FRONTS } from "./monde-data.js";
 import { HEROES } from "./heros-data.js";
 import { SPOTS, FIRE, REST, ROAD, BUILDINGS, market, SMOKE, GLOWS, LISIERE } from "./lieux.js";
@@ -260,21 +260,35 @@ export default class Place {
       .on_click(() => (a.guard ? run("pane.focus", { pane: a.pane }) : run("agent.focus", { terminal: a.address }))));
 
     const head = -ay;
-    // moon creatures: a small moon sigil floats beside a lunaire hero's head, dim by day, bright at night
+    // moon creatures: a small moon sigil floats beside a lunaire hero's head, dim by day,
+    // bright at night, waxing and waning with the real moon (full disc near the full moon)
     if (h.cls === "lunaire" && !u.leg) {
+      const k = 0.35 + 0.65 * (this.phase?.illum ?? 0.5);
+      const full = (this.phase?.illum ?? 0) > 0.9;
       el = el.child(div().absolute().left(10).top(head - 32).size(18).rounded_full().bg(night ? "#cfe0ff26" : "#cfe0ff14")
-        .when(this.live, (e) => e.loop("opacity", night ? { from: 0.35, to: 0.85, period: 2600 } : { from: 0.1, to: 0.3, period: 2600 })));
-      el = el.child(svg(`${ART}/blason-lune.svg`).absolute().left(13).top(head - 29).w(12).h(12).text_color("#e6eeff").opacity(night ? 1 : 0.45)
+        .tooltip(this.phase?.name ?? "")
+        .when(this.live, (e) => e.loop("opacity", night ? { from: 0.35 * k, to: 0.85 * k, period: 2600 } : { from: 0.1, to: 0.3, period: 2600 })));
+      if (full) el = el.child(div().absolute().left(13).top(head - 29).size(12).rounded_full().bg("#f4f8ff").opacity(night ? 1 : 0.45));
+      else el = el.child(svg(`${ART}/blason-lune.svg`).absolute().left(13).top(head - 29).w(12).h(12).text_color("#e6eeff").opacity(night ? 1 : 0.45)
         .when(this.live, (e) => e.loop("top", { from: head - 26, to: head - 33, period: 3400 })));
     }
-    // familiars: one little moon-wisp per running sub-agent (herdr children), up to 3
-    const fams = Math.min(3, this.kids?.get(a.address) ?? 0);
+    // familiars: one little moon-wisp per running sub-agent — herdr children (click: peek
+    // inside) plus the subagents the kimi bridge reports in the activity files
+    const herdrKids = (this.kids?.get(a.address) ?? []).slice(0, 3);
+    const fams = Math.min(3, herdrKids.length + (this.act?.subs(a.address) ?? 0));
     for (let k = 0; k < fams; k++) {
+      const kid = herdrKids[k] ?? null;
       const x0 = (k % 2 ? -1 : 1) * (26 + k * 12), y0 = -14 - (k % 2) * 10;
-      el = el.child(div().absolute().left(x0).top(y0).size(11).rounded_full().bg("#9ff3ff38")
-        .when(this.live, (e) => e.loop("top", { from: y0, to: y0 - 7, period: 1500 + k * 350 }))
-        .child(div().absolute().left(3).top(3).size(5).rounded_full().bg("#e6fdff")
-          .when(this.live, (e) => e.loop("opacity", { from: 0.55, to: 1, period: 700 + k * 120 }))));
+      let f = div().id(`fam-${a.address}-${k}`).absolute().left(x0).top(y0).size(11).rounded_full().bg("#9ff3ff38")
+        .tooltip(kid ? tr("familiarPeek", kid.name) : tr("familiarKimi"))
+        .on_mouse_down("left", stop);
+      if (kid) f = f.cursor_pointer().on_click(() => run("terminal.peek", { terminal: kid.address }));
+      let dot = div().absolute().left(3).top(3).size(5).rounded_full().bg("#e6fdff");
+      if (this.live) {
+        f = f.loop("top", { from: y0, to: y0 - 7, period: 1500 + k * 350 });
+        dot = dot.loop("opacity", { from: 0.55, to: 1, period: 700 + k * 120 });
+      }
+      el = el.child(f.child(dot));
     }
     if (st === "blocked" && !u.leg) {
       el = el.child(image(`${MONDE}/m-blocked.png`).absolute().left(-12).top(head - 42).w(24).h(38)
@@ -476,6 +490,7 @@ export default class Place {
     const at = new Date(this.now);
     if (typeof props()?.heure === "number") at.setHours(props().heure, 0); // demo: another time of day
     const sk = sky(at);
+    this.phase = moonPhase(at); // the real moon, for the mooncallers' sigils
     const nightK = sk.phase === "nuit" ? 1 : sk.phase === "jour" ? 0 : 0.55; // night layer over the day one
     const nightHeroes = sk.phase === "nuit";
 
@@ -490,9 +505,15 @@ export default class Place {
     const order = [...list].sort((a, b) => RANK[a.status] - RANK[b.status] || b.seq - a.seq);
     if (!props()?.demo) setAgentOrder(order.map((a) => a.address));
     const gs = guards().slice(0, 4).map((p) => ({ address: p.terminal, pane: p.pane, guard: true, status: "garde", program: p.program, tab_name: p.title, focused: p.focused }));
-    // sub-agent familiars: how many children each terminal has (herdr sub-agents)
+    // sub-agent familiars: each terminal's children (herdr sub-agents), peekable
     this.kids = new Map();
-    if (!props()?.demo) for (const tm of terminals()) { const p = tm?.parent; if (p) this.kids.set(p, (this.kids.get(p) ?? 0) + 1); }
+    if (!props()?.demo) for (const tm of terminals()) {
+      const p = tm?.parent;
+      if (!p) continue;
+      const l = this.kids.get(p) ?? [];
+      l.push({ address: tm.address, name: tm.name || tm.address });
+      this.kids.set(p, l);
+    }
     this.act.watch(cx, order, this.hidden(), !this.live);
     const units = this.units([...order, ...gs], t);
 

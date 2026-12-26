@@ -159,6 +159,32 @@ export const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 /** "152k", "1.2M". */
 export const tok = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 
+/** The fortnight of daily mana totals the bridge keeps (day -> {input, output, total}). */
+export async function readManaHistory() {
+  try {
+    const h = JSON.parse((await readTextFile(`${home()}/.local/state/world-of-codecraft/mana-history.json`)) ?? "null");
+    return h && typeof h === "object" ? h : null;
+  } catch {
+    return null;
+  }
+}
+const BARS = "▁▂▃▄▅▆▇█";
+/** A tiny sparkline of daily totals, e.g. "▂▅█▆▃". */
+export function spark(values) {
+  const max = Math.max(...values, 1);
+  return values.map((v) => BARS[Math.min(7, Math.round((v / max) * 7))]).join("");
+}
+
+/** The real moon's phase for a date: illumination 0..1 and a localized name. */
+export function moonPhase(d = new Date()) {
+  const synodic = 29.530588853;
+  const epoch = Date.UTC(2000, 0, 6, 18, 14) / 86400000; // a known new moon
+  const age = (((d.getTime() / 86400000 - epoch) % synodic) + synodic) % synodic;
+  const idx = Math.floor((age / synodic) * 8 + 0.5) % 8;
+  const illum = (1 - Math.cos((age / synodic) * 2 * Math.PI)) / 2;
+  return { age, idx, illum, name: t("moonPhases")[idx] ?? "" };
+}
+
 /** "4d 12h" (FR "4j 12h"), "3h 05", "12 min". */
 export function left(ms) {
   const d = ms - Date.now();

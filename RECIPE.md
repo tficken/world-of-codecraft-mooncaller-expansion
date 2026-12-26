@@ -23,9 +23,13 @@ Everything the original shows, plus:
   recruits a Kimi hero, like the tower, forge and barracks recruit theirs. In
   fight scenes mooncallers duel **spectres**, the temple's creature.
 - **Familiars.** Up to three little moon-wisp minions hover beside any hero
-  that has live sub-agents (Herdr terminals started via `hc run`), softly
-  pulsing. Kimi's own hook-driven subagent count still shows as wisps during
-  activity scenes, as in the original.
+  that has live sub-agents, softly pulsing — Herdr sub-agent terminals
+  (`hc run` children; tooltip names them, a click runs `terminal.peek` to look
+  inside) and Kimi's internal subagents, counted from the bridge's `subs`
+  field in the activity files.
+- **Real moon phases.** The mooncallers' sigil follows the actual lunar phase:
+  its glow waxes and wanes, it shows a full disc near the full moon, and its
+  tooltip names the phase (English and French).
 - **+ Kimi buttons.** Every district card in the left column has a `+ Kimi`
   button: it runs `tab.new {space, argv: ["kimi"]}` — a new Kimi Code tab in
   that district, hero included.
@@ -36,8 +40,10 @@ Everything the original shows, plus:
   jumps to the district; a quick link reopens it at its path with a fresh Kimi
   hero (`space.new {name, folder, argv: ["kimi"]}`).
 - **The Mana plaque.** The top bar gains a moon plaque after Gold and Wood:
-  today's token use across every Kimi Code session, with the in/out breakdown
-  in the tooltip. Optional — it only appears once the bridge has written data.
+  today's token use across every Kimi Code session. The tooltip breaks down
+  in/out tokens and shows a 7-day sparkline with the week's total, from a
+  fortnight of daily totals the bridge keeps. Optional — it only appears once
+  the bridge has written data.
 
 ## How it behaves
 
@@ -71,14 +77,15 @@ Everything the original shows, plus:
   - `ui.js` — `portrait()` / `portraitCard()` fall back to the priest's art
     for mooncallers.
   - `place.js` — `WORK.lunaire = "temple"`; `spriteKey()` falls back to the
-    priest sprite folder; the moon sigil; familiars counted from `terminals()`
-    parent links; the notice board's click opens the `panneau` overlay via
-    `openOverlay`.
+    priest sprite folder; the phase-aware moon sigil and night halo; familiars
+    counted from `terminals()` parent links plus the activity files' `subs`;
+    the notice board's click opens the `panneau` overlay via `openOverlay`.
   - `panneau.js` — new role: the notice board overlay (live districts +
     recently closed quick links).
   - `tableau.js` — the `+ Kimi` button row at the bottom of each district card.
-  - `fronton.js` — the Mana plaque (moon icon, daily total, tooltip).
-  - `activite.js` — `HOME.lunaire = "temple"` (spectre fights).
+  - `fronton.js` — the Mana plaque (moon icon, daily total, sparkline tooltip).
+  - `activite.js` — `HOME.lunaire = "temple"` (spectre fights), a `subs()`
+    accessor for the bridge's subagent counter.
   - `i18n.js` — `cls.lunaire`, `building.temple` = "Temple of the Moon" /
     "Temple de la Lune", and the `recruitKimi*` / `board*` / `mana*` strings,
     in English and French.
@@ -87,8 +94,8 @@ Everything the original shows, plus:
   events), a `wocc-relay.py` OSC 7501 relay, and a `kimi-wocc.ps1` launcher.
   See its README for the `config.toml` and `programs.json` setup. Without it,
   Kimi sessions are plain terminals and the Mana plaque stays hidden.
-- **Files read:** `~/.local/state/world-of-codecraft/*.json` (activity and
-  mana, written by the bridge), `~/.local/state/claude-duo/quota-{A,B}.json`
+- **Files read:** `~/.local/state/world-of-codecraft/*.json` (activity, mana
+  and mana history, written by the bridge), `~/.local/state/claude-duo/quota-{A,B}.json`
   (cduo, as in the original), and `~/.config/herdr-app/view.json` (recent
   spaces). No network calls.
 
