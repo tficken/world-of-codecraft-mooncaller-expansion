@@ -64,7 +64,7 @@ export const CLASSES = {
   artificier: { get nom() { return t("cls").artificier; }, bat: "atelier", item: "cle" },
   guerrier: { get nom() { return t("cls").guerrier; }, bat: "caserne", item: "marteau" },
   pretre: { get nom() { return t("cls").pretre; }, bat: "temple", item: "relique" },
-  lunaire: { get nom() { return t("cls").lunaire; }, bat: "temple", item: "relique" }, // Kimi: moon creatures of the Temple of Dawn
+  lunaire: { get nom() { return t("cls").lunaire; }, bat: "lune", item: "relique" }, // Kimi: moon creatures of the Moonspire
   rodeur: { get nom() { return t("cls").rodeur; }, bat: "grange", item: "arc" },
   voleur: { get nom() { return t("cls").voleur; }, bat: "etal1", item: "dague" },
 };

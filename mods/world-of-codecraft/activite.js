@@ -38,8 +38,8 @@ const BOSS_AFTER = 3; // failed tools in a task before the troll comes
 const SPECIES = ["diablotin", "loup", "gobelin", "sanglier", "golem", "spectre"];
 /** Each district's own beasts. Mages (Claude Code) draw from the whole pool; the others (OpenCode = ranger
  *  at the barn, via integrations/opencode/wocc-activity.js) from their district's. */
-export const DISTRICT = { atelier: ["golem", "gobelin"], grange: ["loup", "sanglier"], temple: ["spectre"], etal1: ["gobelin", "loup"] };
-const HOME = { artificier: "atelier", rodeur: "grange", pretre: "temple", lunaire: "temple", voleur: "etal1" };
+export const DISTRICT = { atelier: ["golem", "gobelin"], grange: ["loup", "sanglier"], temple: ["spectre"], lune: ["spectre"], etal1: ["gobelin", "loup"] };
+const HOME = { artificier: "atelier", rodeur: "grange", pretre: "temple", lunaire: "lune", voleur: "etal1" };
 const clsOf = (a) => (a.demoHero ? { mage: "mage", artificer: "artificier", ranger: "rodeur", priest: "pretre", rogue: "voleur", warrior: "guerrier" }[a.demoHero.split("-")[1]] : heroOf(a.address, a.program).cls);
 const RESULT = 5000; // a test result stays on screen this long
 const SCENE_OF = { pense: "pense", eclaire: "eclaire", web: "eclaire", code: "combat", commande: "combat", medite: "medite", test: "test" };

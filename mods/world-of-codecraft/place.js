@@ -34,12 +34,13 @@ const TICK = 100; // ms: the shared frame timer (10 fps)
 const ONLY_SELECTED = false; // if CPU is too high: frame-animate only the selected unit
 
 // Where each class works.
-const WORK = { mage: "tour", artificier: "atelier", guerrier: "caserne", pretre: "temple", lunaire: "temple", rodeur: "grange", voleur: "etal1" };
+const WORK = { mage: "tour", artificier: "atelier", guerrier: "caserne", pretre: "temple", lunaire: "lune", rodeur: "grange", voleur: "etal1" };
 const RECRUIT = {
   tour: { argv: ["claude"], get what() { return tr("recruit").tour; } },
   atelier: { argv: ["codex"], get what() { return tr("recruit").atelier; } },
   caserne: { argv: null, get what() { return tr("recruit").caserne; } },
-  temple: { argv: ["kimi"], get what() { return tr("recruit").temple; } },
+  temple: { argv: ["gemini"], get what() { return tr("recruit").temple; } },
+  lune: { argv: ["kimi"], get what() { return tr("recruit").lune; } },
 };
 const RACE_EN = { elfe: "elf", orque: "orc", humain: "human", "mort-vivant": "undead", nain: "dwarf" };
 const CLS_EN = { mage: "mage", artificier: "artificer", guerrier: "warrior", pretre: "priest", rodeur: "ranger", voleur: "rogue" };

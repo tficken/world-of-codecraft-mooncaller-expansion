@@ -10,6 +10,7 @@ export const SPOTS = {
   atelier: [[1010, 300], [935, 290], [1060, 272], [820, 296], [1090, 312]], // forge-workshop (artificer)
   caserne: [[2600, 338], [2470, 345], [2700, 318], [2380, 352], [2530, 368], [2660, 366], [2750, 345], [2430, 380]], // barracks (warrior, shells on guard)
   temple: [[2190, 372], [2235, 338], [2110, 388], [2290, 362], [2160, 330]], // temple (priest)
+  lune: [[2225, 392], [2180, 375], [2270, 368], [2145, 392], [2252, 342]], // Moonspire (mooncaller)
   grange: [[420, 345], [290, 300], [520, 312], [350, 378], [470, 380]], // barn and archery spot (ranger)
   etal1: [[2020, 395], [1735, 320], [1040, 318], [960, 316], [1190, 392]], // market stalls (rogue)
 };
@@ -20,6 +21,7 @@ export const LISIERE = {
   atelier: [[1060, 172], [1095, 208], [1035, 210]],
   caserne: [[2640, 252], [2610, 215], [2690, 238]],
   temple: [[1722, 168], [1692, 202], [1750, 205]],
+  lune: [[2420, 195], [2450, 225], [2390, 220]],
   grange: [[322, 182], [350, 226], [300, 222]],
   etal1: [[2250, 205], [2282, 242], [2225, 240]],
 };
@@ -42,6 +44,7 @@ export const BUILDINGS = {
   hotel: { get nom() { return t("building").hotel; }, box: [1115, 20, 330, 320] },
   taverne: { get nom() { return t("building").taverne; }, box: [1475, 40, 230, 250] },
   temple: { get nom() { return t("building").temple; }, box: [1890, 10, 270, 350] },
+  lune: { get nom() { return t("building").lune; }, box: [2172, 13, 104, 322] }, // the Moonspire (mooncaller, Kimi)
   caserne: { get nom() { return t("building").caserne; }, box: [2330, 100, 240, 220] },
   panneau: { get nom() { return t("building").panneau; }, box: [1008, 290, 138, 110] }, // click: the districts board
 };
@@ -54,4 +57,5 @@ export const GLOWS = [
   { at: [1598, 345], size: 120, color: "#ffa12b", period: 700, always: true }, // campfire
   { at: [815, 236], size: 60, color: "#ff8a2b", period: 650 }, // forge hearth
   { at: [558, 160], size: 70, color: "#a86bff", period: 2200 }, // tower windows
+  { at: [2224, 150], size: 70, color: "#7fb4ff", period: 2600 }, // Moonspire windows
 ];

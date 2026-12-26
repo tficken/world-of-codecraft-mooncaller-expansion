@@ -15,13 +15,16 @@ reuses the priest's sprites under a floating moon sigil.
 Everything the original shows, plus:
 
 - **Mooncallers.** Kimi Code agents are a new class, the mooncaller
-  (FR *lunaire*), living at the **Temple of the Moon** (the former Temple of
-  Dawn — it also still houses Gemini's priests). A small glowing moon sigil
-  floats beside a mooncaller's head — dim by day, bright at night — and where
-  other heroes swap to darkened night sprites, mooncallers stay bright and gain
-  a soft pulsing halo: they are lit by moonlight. Double-clicking the temple
-  recruits a Kimi hero, like the tower, forge and barracks recruit theirs. In
-  fight scenes mooncallers duel **spectres**, the temple's creature.
+  (FR *lunaire*), living at the **Moonspire** — a moonlit blue tower beside
+  the temple, baked into the world art (day and night tiles, glowing windows
+  at night). Gemini's priests keep the temple, restored to its original name,
+  the Temple of Dawn. A small glowing moon sigil floats beside a mooncaller's
+  head — dim by day, bright at night — and where other heroes swap to
+  darkened night sprites, mooncallers stay bright and gain a soft pulsing
+  halo: they are lit by moonlight. Double-clicking the Moonspire recruits a
+  Kimi hero, like the tower, forge and barracks recruit theirs; double-clicking
+  the temple recruits Gemini again. In fight scenes mooncallers duel
+  **spectres**.
 - **Familiars.** Up to three little moon-wisp minions hover beside any hero
   that has live sub-agents, softly pulsing — Herdr sub-agent terminals
   (`hc run` children; tooltip names them, a click runs `terminal.peek` to look
@@ -30,6 +33,11 @@ Everything the original shows, plus:
 - **Real moon phases.** The mooncallers' sigil follows the actual lunar phase:
   its glow waxes and wanes, it shows a full disc near the full moon, and its
   tooltip names the phase (English and French).
+- **Quests named by the current task.** An unnamed quest line in the left
+  column shows what its hero is working on right now: the bridge's hook saves
+  the latest prompt (or, for a resumed session, Kimi's session title) and the
+  relay sets it as the terminal title, which the board already prefers over
+  "Quest N". Named quests keep their names.
 - **+ Kimi buttons.** Every district card in the left column has a `+ Kimi`
   button: it runs `tab.new {space, argv: ["kimi"]}` — a new Kimi Code tab in
   that district, hero included.
@@ -76,7 +84,8 @@ Everything the original shows, plus:
     `dayKey()` and `tok()` helpers for the Mana plaque.
   - `ui.js` — `portrait()` / `portraitCard()` fall back to the priest's art
     for mooncallers.
-  - `place.js` — `WORK.lunaire = "temple"`; `spriteKey()` falls back to the
+  - `place.js` — `WORK.lunaire = "lune"` and a `RECRUIT.lune` entry (the
+    temple's double-click recruits Gemini again); `spriteKey()` falls back to the
     priest sprite folder; the phase-aware moon sigil and night halo; familiars
     counted from `terminals()` parent links plus the activity files' `subs`;
     the notice board's click opens the `panneau` overlay via `openOverlay`.
@@ -84,14 +93,24 @@ Everything the original shows, plus:
     recently closed quick links).
   - `tableau.js` — the `+ Kimi` button row at the bottom of each district card.
   - `fronton.js` — the Mana plaque (moon icon, daily total, sparkline tooltip).
-  - `activite.js` — `HOME.lunaire = "temple"` (spectre fights), a `subs()`
-    accessor for the bridge's subagent counter.
-  - `i18n.js` — `cls.lunaire`, `building.temple` = "Temple of the Moon" /
-    "Temple de la Lune", and the `recruitKimi*` / `board*` / `mana*` strings,
+  - `activite.js` — `HOME.lunaire = "lune"` and `DISTRICT.lune` (spectre
+    fights), a `subs()` accessor for the bridge's subagent counter.
+  - `lieux.js` — the Moonspire's building box, hero spots, scout spots and
+    night window glow.
+  - `monde-data.js` + `art/monde/` — a `moonspire` front cut-out and the
+    Moonspire baked into the day and night world tiles (`avant-moonspire-*.png`
+    is a palette swap of the mage tower's: the purples shifted to moonlit
+    steel blue, the gold orb finial kept as a little moon). Hand-edited — the
+    original bake script is not published.
+  - `i18n.js` — `cls.lunaire`, `building.temple` back to "Temple of Dawn" /
+    "Temple de l'Aube", new `building.lune` = "The Moonspire" /
+    "La Flèche de Lune", and the `recruitKimi*` / `board*` / `mana*` strings,
     in English and French.
 - **The Kimi Code bridge** (`integrations/kimi-code/`, optional): a
-  `wocc-kimi.py` hook (activity scenes + `mana.json` accumulation from `Stop`
-  events), a `wocc-relay.py` OSC 7501 relay, and a `kimi-wocc.ps1` launcher.
+  `wocc-kimi.py` hook (activity scenes, `mana.json` accumulation from `Stop`
+  events, and the current task from `UserPromptSubmit`), a `wocc-relay.py`
+  OSC 7501 relay (which also sets the terminal title to the current task, so
+  quest lines name it), and a `kimi-wocc.ps1` launcher.
   See its README for the `config.toml` and `programs.json` setup. Without it,
   Kimi sessions are plain terminals and the Mana plaque stays hidden.
 - **Files read:** `~/.local/state/world-of-codecraft/*.json` (activity, mana
@@ -126,7 +145,9 @@ Everything the original shows, plus:
 - `herdr-app check mods/world-of-codecraft` passes and `herdr-app status`
   shows no errors.
 - A Kimi Code session (started with the bridge) appears as a mooncaller at the
-  Temple of the Moon with a moon sigil, and the pane header reads "mooncaller".
+  Moonspire with a moon sigil, and the pane header reads "mooncaller".
+- An unnamed quest in the left column shows the session's current task once
+  the first prompt is submitted.
 - `+ Kimi` on a district card opens a Kimi tab in that district.
 - Clicking the notice board lists live districts and the recently closed one;
   clicking the closed one reopens it with a Kimi hero.
