@@ -4,7 +4,7 @@ export const TILES = [{"k": 0, "x": 0, "w": 1000}, {"k": 1, "x": 1000, "w": 1000
 // front cut-outs: drawn above any unit whose depth (feet y + 3) is below z and that overlaps it
 export const FRONTS = [
   {"key": "barn", "x": 36, "y": 73, "w": 318, "h": 247, "z": 260},
-  {"key": "magetower", "x": 462, "y": 13, "w": 405, "h": 383, "z": 378},
+  {"key": "magetower", "x": 509, "y": 15, "w": 103, "h": 319, "z": 334},
   {"key": "forge", "x": 720, "y": 68, "w": 295, "h": 224, "z": 245},
   {"key": "townhall", "x": 1080, "y": 19, "w": 449, "h": 371, "z": 350},
   {"key": "tavern", "x": 1471, "y": 39, "w": 348, "h": 280, "z": 275},

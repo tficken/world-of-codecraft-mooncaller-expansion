@@ -39,7 +39,7 @@ export const ROAD = [
 /** Building hit boxes [x, y, w, h] and names (in the current language). */
 export const BUILDINGS = {
   grange: { get nom() { return t("building").grange; }, box: [70, 75, 220, 200] },
-  tour: { get nom() { return t("building").tour; }, box: [505, 15, 110, 350] },
+  tour: { get nom() { return t("building").tour; }, box: [509, 15, 103, 319] },
   atelier: { get nom() { return t("building").atelier; }, box: [750, 70, 230, 200] },
   hotel: { get nom() { return t("building").hotel; }, box: [1115, 20, 330, 320] },
   taverne: { get nom() { return t("building").taverne; }, box: [1475, 40, 230, 250] },
@@ -56,6 +56,6 @@ export const SMOKE = [[827, 95], [1590, 47], [1639, 100]];
 export const GLOWS = [
   { at: [1598, 345], size: 120, color: "#ffa12b", period: 700, always: true }, // campfire
   { at: [815, 236], size: 60, color: "#ff8a2b", period: 650 }, // forge hearth
-  { at: [558, 160], size: 70, color: "#a86bff", period: 2200 }, // tower windows
+  { at: [560, 152], size: 70, color: "#a86bff", period: 2200 }, // tower windows
   { at: [2224, 150], size: 70, color: "#7fb4ff", period: 2600 }, // Moonspire windows
 ];

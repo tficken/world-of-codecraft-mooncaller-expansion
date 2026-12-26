@@ -8,7 +8,7 @@ import { t } from "./i18n.js";
 
 const ART = "mods/world-of-codecraft/art";
 const X0 = 24, STEP = 34, N = 8;
-const SCARE_X = 150;
+const SCARE_X = 245; // clear of the fence cut-outs (they draw over the field)
 const ROWS = [
   { key: "cpu", y: 302 },
   { key: "ram", y: 336 },
@@ -37,7 +37,7 @@ export async function sampleLoad() {
 /** The wheat rows, the scarecrow and the tooltip hit area, for the world layer. */
 export function fields(load, night) {
   const pct = { cpu: load?.cpu ?? 30, ram: load?.ram ?? 45, disk: load?.disk ?? 60 };
-  const els = [];
+  const els = [div().absolute().left(0).top(281).w(310).h(119).tooltip(t("fieldsTip", pct.cpu, pct.ram, pct.disk))];
   for (let r = 0; r < ROWS.length; r++) {
     const { key, y } = ROWS[r];
     for (let i = 0; i < N; i++) {
@@ -48,10 +48,9 @@ export function fields(load, night) {
     }
   }
   const tired = pct.cpu >= 50, frantic = pct.cpu >= 90;
-  let crow = svg(`${ART}/epouvantail${tired ? "-las" : ""}.svg`).absolute().left(SCARE_X).top(frantic ? 300 : 302)
+  let crow = svg(`${ART}/epouvantail${tired ? "-las" : ""}.svg`).absolute().left(SCARE_X).top(frantic ? 290 : 292)
     .w(16).h(24).text_color(night ? "#6b5a44" : "#5a4632").tooltip(t("crowTip"));
-  if (frantic) crow = crow.loop("top", { from: 302, to: 297, period: 380 });
+  if (frantic) crow = crow.loop("top", { from: 292, to: 287, period: 380 });
   els.push(crow);
-  els.push(div().absolute().left(0).top(281).w(310).h(119).tooltip(t("fieldsTip", pct.cpu, pct.ram, pct.disk)));
   return els;
 }
