@@ -80,12 +80,33 @@ def act(a):
         s["act"], s["depuis"] = a, now
 
 
+def text_of(p):
+    # prompts may arrive as content parts ([{"type": "text", "text": ...}]) or a plain string
+    if isinstance(p, list):
+        return " ".join(str(part.get("text") or "") for part in p if isinstance(part, dict))
+    return str(p or "")
+
+
+def clean(p):
+    task = re.sub(r"[\x00-\x1f\x7f]+", " ", text_of(p))
+    task = re.sub(r"</?hc\b[^>]*>", "", task)  # hc send marks machine-sent text
+    return re.sub(r"\s+", " ", task).strip()[:80]
+
+
 if name == "SessionStart":
     s.update(subs=0, err=0, coups=0, state="idle")
     act("fini")
+    # a resumed session's title stands in for its task until the next prompt
+    st = clean(ev.get("session_title"))
+    if st:
+        s["task"] = st
 elif name == "UserPromptSubmit":
     s.update(tache=s["tache"] + 1, coups=0, err=0, errTache=0, state="working")
     act("pense")
+    # the current task, for the relay to set as the terminal title (WoC quest line)
+    task = clean(ev.get("prompt")) or clean(ev.get("session_title"))
+    if task:
+        s["task"] = task
 elif name == "TurnStarted":
     s["state"] = "working"
 elif name == "PreToolUse":

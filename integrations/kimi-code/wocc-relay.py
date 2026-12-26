@@ -24,6 +24,10 @@ def emit(record):
         record["state"], ":kind=" + record["kind"] if record.get("kind") and record["state"] == "blocked" else "")
     with open(r"\\.\CONOUT$", "wb") as f:
         f.write(b"\x1b]7501;" + payload.encode() + b"\x07")
+        # the current task as the terminal title: the WoC quest line reads it
+        task = (record or {}).get("task")
+        if task:
+            f.write(b"\x1b]2;" + task.encode("utf-8", "replace") + b"\x07")
 
 
 last_key = None
@@ -37,7 +41,7 @@ while True:
             s = json.load(f)
         st = s.get("state")
         if st in ("idle", "working", "blocked", "done", "error"):
-            record = {"state": st, "kind": s.get("kind")}
+            record = {"state": st, "kind": s.get("kind"), "task": s.get("task") or ""}
         elif st == "clear":
             try:
                 os.remove(PATH)
